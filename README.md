@@ -4,6 +4,8 @@
 
 A smart wheeled robot that carries food trays between tables, steers around people and furniture on its own, knows when food is placed or picked up, and lets anyone control it on wifi
 
+> **Note — Work in Progress:** This project still has many bugs, and I'm actively working on fixing and improving it.
+
 <p align="center">
   <img src="docs_media/robot_front.jpg" alt="Front view of the food-serving robot showing three distance sensors" width="48%" />
   <img src="docs_media/robot_side.jpg" alt="Side view showing the food tray, drive wheel, and caster" width="48%" />
