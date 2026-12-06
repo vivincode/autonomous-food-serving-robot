@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food-Serving Robot Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Food-Serving Robot</h1>
+      <span class="badge" id="hdr-conn">DISCONNECTED</span>
+      <span class="badge" id="hdr-mode">IDLE</span>
+      <span class="badge badge-hw" id="hdr-section-badge">DASHBOARD</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button id="btn-estop" class="danger">EMERGENCY STOP</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="mapping">Autonomous Mapping</button>
+    <button class="tab" data-tab="editor">Map Editor</button>
+    <button class="tab" data-tab="demo">Robot Demo</button>
+    <button class="tab" data-tab="mappednav">Mapped Table Nav</button>
+    <button class="tab" data-tab="manual">Manual Control</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+  <main>
+    <!-- 1. DASHBOARD OVERVIEW -->
+    <section id="tab-dashboard" class="panel active">
+      <div class="grid2">
+        <div class="card">
+          <h2>System Overview</h2>
+          <div class="kv">
+            <span>Core State / Nav Phase:</span><strong id="home-core-state">IDLE (<span id="home-nav-state">idle</span>)</strong>
+            <span>Control Mode:</span><strong id="dash-ctrl-mode">STOPPED</strong>
+            <span>IMU (MPU6050):</span><strong id="dash-imu">--</strong>
+            <span>Localization Confidence <span class="tag tag-est">Est</span>:</span><strong id="home-loc-conf">--%</strong>
+            <span>Pose (X, Y, H) <span class="tag tag-est">Est</span>:</span><strong id="home-pose">0.00, 0.00, 0.00</strong>
+            <span>Autonomous Mapping Status:</span><strong id="dash-auto-state">READY</strong>
+            <span>Saved Restaurant Tables:</span><strong id="dash-demo-tables">6 tables</strong>
+            <span>Saved Mapped Nav Tables:</span><strong id="dash-mapped-tables">0 tables</strong>
+          </div>
+          <div class="row">
+            <button id="btn-clear-estop">Confirm Clear E-Stop</button>
+            <button id="btn-reset-home">Confirm Reset Home</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tray Status &amp; Return Home</h2>
+          <div class="tray-badge" id="tray-status-badge">WAITING FOR ITEM</div>
+          <div class="kv">
+            <span>Raw Digital Reading <span class="tag tag-meas">Meas</span>:</span><strong id="tray-raw">--</strong>
+            <span>Confirmed Sensor State:</span><strong id="tray-confirmed">UNKNOWN</strong>
+            <span>Sensor Status:</span><strong id="tray-sensor-status">OK</strong>
+            <span>Delivery State:</span><strong id="tray-delivery-state">WAITING_FOR_ITEM</strong>
+            <span>Buzzer (GPIO 41):</span><strong id="tray-buzzer-status">READY</strong>
+          </div>
+          <div class="row">
+            <label><input type="checkbox" id="chk-auto-return" /> Enable Automatic Return-Home</label>
+            <button id="btn-dash-test-buzzer">Test Buzzer</button>
+          </div>
+          <div class="row">
+            <button data-nav-shortcut="mapping" class="primary">Open Autonomous Mapping</button>
+            <button data-nav-shortcut="editor" class="primary">Open Map Editor</button>
+            <button data-nav-shortcut="demo" class="success">Open Robot Demo</button>
+            <button data-nav-shortcut="mappednav" class="primary">Open Mapped Table Nav</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. AUTONOMOUS MAPPING (INDEPENDENT SENSOR OCCUPANCY MAP — NO DEMO CONTROLS) -->
+    <section id="tab-mapping" class="panel">
+      <div class="demo-banner editor-active" id="auto-banner">
+        <div>
+          <strong>AUTONOMOUS MAPPING — SENSOR OCCUPANCY &amp; FRONTIER EXPLORATION</strong>
+          <div class="hint" style="margin-top:2px;color:#e2e8f0;">
+            Select <strong>Autonomous Mapping</strong> (or press <strong>Start Auto-Map</strong>) to scan with SG90 servo + 3 ultrasonics and autonomously explore unknown frontiers. Does not load or modify Robot Demo map.
+          </div>
+        </div>
+        <span class="badge badge-demo" id="auto-state-badge">READY</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Sensor Occupancy Map</h2>
+          <div class="row">
+            <label>Map Type:
+              <select id="sel-map-type">
+                <option value="fixed">Fixed Map (3m × 4m)</option>
+                <option value="dynamic">Dynamic Map</option>
+              </select>
+            </label>
+            <label>Mapping Mode:
+              <select id="sel-mapping-mode">
+                <option value="manual">Manual Mapping</option>
+                <option value="autonomous">Autonomous Mapping</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button id="btn-auto-start" class="primary">Start Auto-Map</button>
+            <button id="btn-auto-stop" class="warn">Stop Auto-Map</button>
+            <button id="btn-auto-complete" class="success">Complete Mapping</button>
+            <button id="btn-save-map">Save Sensor Map</button>
+            <button id="btn-load-map">Load Sensor Map</button>
+            <button id="btn-clear-map" class="danger">Clear Sensor Map</button>
+          </div>
+          <canvas id="map-canvas" width="460" height="520"></canvas>
+          <p class="hint">
+            Legend: Dark Slate = UNKNOWN | Blue = FREE | Red = OCCUPIED | Cyan Line = Exploration Path | Yellow X = Frontier | White = Robot Pose
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Mapping Diagnostics</h2>
+          <div class="kv">
+            <span>Mapping State:</span><strong id="auto-status">READY</strong>
+            <span>Map Update Status:</span><strong id="auto-update-status">Waiting for scan</strong>
+            <span>Save Status:</span><strong id="auto-save-status">Not saved yet</strong>
+            <span>Frontier Target:</span><strong id="auto-frontier">none</strong>
+            <span>Obstacle / Avoid Dir:</span><strong id="auto-obstacle">clear / none</strong>
+            <span>Centre Ultrasonic (Servo) <span class="tag tag-meas">Meas</span>:</span><strong id="auto-us-c">--</strong>
+            <span>Left Ultrasonic (+60°) <span class="tag tag-meas">Meas</span>:</span><strong id="auto-us-l">--</strong>
+            <span>Right Ultrasonic (-60°) <span class="tag tag-meas">Meas</span>:</span><strong id="auto-us-r">--</strong>
+            <span>Servo Angle <span class="tag tag-cfg">Cfg</span>:</span><strong id="auto-servo">0° (trim 0°)</strong>
+            <span>IMU Heading Estimate <span class="tag tag-est">Est</span>:</span><strong id="auto-imu-est">--</strong>
+            <span>Valid / Rejected Rays <span class="tag tag-meas">Meas</span>:</span><strong id="auto-rays">0 / 0 (0 sweeps)</strong>
+            <span>Sensor Map Bounds <span class="tag tag-cfg">Cfg</span>:</span><strong id="auto-map-meta">3.00m × 4.00m (5 cm)</strong>
+          </div>
+          <p class="hint" style="margin-top:12px;">
+            In Autonomous Mapping mode, the SG90 servo sweeps -90° to +90°, filters valid ultrasonic rays into the occupancy grid, picks reachable unknown frontiers, drives autonomously while avoiding obstacles, and saves to flash when you press <strong>Complete Mapping</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MAP EDITOR (EDITS RESTAURANT DEMO OR AUTONOMOUS MAPPED NAV MAP — MOTORS DISABLED) -->
+    <section id="tab-editor" class="panel">
+      <div class="demo-banner editor-active">
+        <div>
+          <strong id="ed-banner-title">MAP EDITOR — EDITING: ROBOT DEMO RESTAURANT MAP</strong>
+          <div class="hint" id="ed-banner-sub" style="margin-top:2px;color:#e2e8f0;">
+            Motors disabled. Choose whether to edit Robot Demo map or import the Autonomous Mapped flash map for Mapped Table Nav.
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label style="font-size:0.85rem;">Target:
+            <select id="sel-editor-target">
+              <option value="demo" selected>Robot Demo (Restaurant Map)</option>
+              <option value="mapped">Mapped Table Nav (Autonomous Map)</option>
+            </select>
+          </label>
+          <span class="badge badge-demo" id="ed-state-badge">IDLE — MOTORS DISABLED</span>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Visual Map Canvas (Mouse &amp; Touch)</h2>
+          <div class="row" style="margin-top:4px;">
+            <button id="btn-ed-load-auto-top" class="primary">Load Saved Autonomous Map</button>
+            <span class="hint" id="ed-auto-map-badge" style="margin:0;">Flash /map.bin: Checking...</span>
+          </div>
+          <div class="row" id="editor-tool-bar">
+            <button class="tool-btn active" data-editor-tool="select">Select / Drag</button>
+            <button class="tool-btn" data-editor-tool="pan">Pan</button>
+            <button class="tool-btn" data-editor-tool="obstacle">Brush (Obstacle)</button>
+            <button class="tool-btn" data-editor-tool="eraser">Eraser</button>
+            <button class="tool-btn" data-editor-tool="free">Free Space</button>
+            <button class="tool-btn" data-editor-tool="wall_line">Straight Wall</button>
+            <button class="tool-btn" data-editor-tool="rect_obstacle">Rectangle Obstacle</button>
+            <button class="tool-btn" data-editor-tool="table">+ Add Table</button>
+          </div>
+          <div class="row">
+            <label>Brush Size (cells): <input id="inp-brush-size" type="number" min="1" max="10" value="2" style="width:64px;" /></label>
+            <span class="hint" id="lbl-brush-cm" style="margin:0;">(10 cm)</span>
+            <label>Eraser Sets To:
+              <select id="sel-erase-to">
+                <option value="free" selected>Free Space</option>
+                <option value="unknown">Unknown</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="chk-editor-grid" checked /> Grid</label>
+            <button id="btn-ed-zoom-in">+</button>
+            <button id="btn-ed-zoom-out">-</button>
+            <button id="btn-ed-zoom-reset">1:1</button>
+          </div>
+          <canvas id="editor-map-canvas" width="460" height="540"></canvas>
+          <p class="hint">
+            Legend: Dark Red = Wall | Red = Obstacle | Blue = Free | Slate = Unknown | Rotated Box + Dashed Halo = Table &amp; Clearance | Green Pad = HOME
+          </p>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Map Dimensions &amp; Resolution Resampling</h2>
+            <div class="kv-form">
+              <label for="inp-map-w-m">Map Width (m):</label>
+              <input id="inp-map-w-m" type="number" min="1.5" max="10" step="0.25" value="3.0" />
+              <label for="inp-map-h-m">Map Height (m):</label>
+              <input id="inp-map-h-m" type="number" min="1.5" max="10" step="0.25" value="4.0" />
+              <label for="inp-map-res-cm">Grid Resolution (cm):</label>
+              <input id="inp-map-res-cm" type="number" min="3" max="20" step="1" value="5" />
+            </div>
+            <div class="row">
+              <span class="hint" id="lbl-grid-dims">Grid: 60 cols × 80 rows</span>
+              <button id="btn-map-resize" class="primary">Apply &amp; Resample</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 id="obj-prop-header">Table / Object Properties (Click Table or HOME)</h2>
+            <div class="kv-form" id="editor-obj-form">
+              <label for="obj-id">Table ID:</label>
+              <input id="obj-id" type="number" min="1" step="1" />
+              <label for="obj-code">Table Code:</label>
+              <input id="obj-code" placeholder="T1" />
+              <label for="obj-name">Name / Label:</label>
+              <input id="obj-name" placeholder="T1 - Window" />
+              <label for="obj-x">X (m):</label>
+              <input id="obj-x" type="number" step="0.05" />
+              <label for="obj-y">Y (m):</label>
+              <input id="obj-y" type="number" step="0.05" />
+              <label for="obj-w">Width (m):</label>
+              <input id="obj-w" type="number" min="0.15" max="1.5" step="0.05" />
+              <label for="obj-h">Height (m):</label>
+              <input id="obj-h" type="number" min="0.15" max="1.5" step="0.05" />
+              <label for="obj-rot-deg">Rotation (deg):</label>
+              <input id="obj-rot-deg" type="number" min="-180" max="180" step="5" />
+              <label for="obj-clearance">Clearance (m):</label>
+              <input id="obj-clearance" type="number" min="0.14" max="0.50" step="0.01" value="0.19" />
+              <label for="obj-color">Color:</label>
+              <input id="obj-color" type="color" value="#f59e0b" />
+            </div>
+            <div class="row">
+              <button id="btn-obj-apply" class="primary">Apply Properties</button>
+              <button id="btn-obj-delete" class="danger">Delete Table</button>
+            </div>
+            <div id="editor-warning" class="warn-box hidden"></div>
+          </div>
+
+          <div class="card">
+            <h2>History &amp; Persistent Storage</h2>
+            <div class="row">
+              <button id="btn-ed-load-auto-saved" class="primary">Add Autonomous Mapped Map (Flash)</button>
+              <button id="btn-ed-save-mapped" class="success">Save to Mapped Table Nav</button>
+            </div>
+            <div class="row">
+              <button id="btn-ed-undo">Undo</button>
+              <button id="btn-ed-redo">Redo</button>
+              <button id="btn-ed-save" class="success">Save Map</button>
+              <button id="btn-ed-save-as" class="primary">Save As...</button>
+            </div>
+            <div class="row">
+              <select id="sel-saved-maps" style="min-width:150px;"></select>
+              <button id="btn-ed-load-named">Load Map</button>
+              <button id="btn-ed-export">Export JSON</button>
+              <button id="btn-ed-import">Import JSON</button>
+              <input id="file-ed-import" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+            <div class="row">
+              <button id="btn-ed-reset-default" class="warn">Reset Default Restaurant</button>
+              <button id="btn-ed-clear-map" class="danger">Clear Map</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ROBOT DEMO (INDEPENDENT SAVED RESTAURANT MAP + PHYSICAL DELIVERY) -->
+    <section id="tab-demo" class="panel">
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <strong>ROBOT DEMO — PHYSICAL DELIVERY</strong>
+          <div class="hint" style="margin-top:2px;color:#e2e8f0;">
+            Uses saved Robot Demo restaurant map with A* pathfinding, PID/motor speed control, and ultrasonic obstacle detection. Switching away from this tab stops motors.
+          </div>
+        </div>
+        <span class="badge badge-hw" id="demo-state-badge">IDLE</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Restaurant Map (Click Table to Deliver)</h2>
+          <div class="row">
+            <button id="btn-demo-load" class="primary">Reload Restaurant Map</button>
+            <button id="btn-demo-find" class="primary" disabled>Find Path</button>
+            <button id="btn-demo-start" class="success" disabled>Start Delivery</button>
+            <button id="btn-demo-stop" class="danger">Stop Robot</button>
+            <button id="btn-demo-home" class="primary">Return Home</button>
+            <button id="btn-demo-reset" class="warn">Reset Pose</button>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <label><input type="checkbox" id="chk-demo-require-ir" /> Require Tray Item (IR) to Start</label>
+            <span class="badge" id="demo-tray-pill">TRAY: UNKNOWN</span>
+          </div>
+          <div class="table-grid" id="demo-table-grid"></div>
+          <canvas id="demo-map-canvas" width="460" height="540"></canvas>
+          <p class="hint">
+            Legend: Cyan Line = A* Path | Green Circle = START | Yellow Ring = Target Table | Green Pad = HOME | White Dot = Robot Estimate
+          </p>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Starting Pose Calibration &amp; Speed</h2>
+            <div class="kv-form">
+              <label for="inp-start-x">Start X (m):</label>
+              <input id="inp-start-x" type="number" step="0.05" value="0.00" />
+              <label for="inp-start-y">Start Y (m):</label>
+              <input id="inp-start-y" type="number" step="0.05" value="-1.45" />
+              <label for="inp-start-deg">Heading (deg, 90=+Y):</label>
+              <input id="inp-start-deg" type="number" step="5" value="90" />
+              <label for="sel-expo-speed">Speed Limit <span class="tag tag-cfg">Cfg</span>:</label>
+              <select id="sel-expo-speed">
+                <option value="0.08">0.08 m/s (Conservative)</option>
+                <option value="0.10" selected>0.10 m/s (Demo Default)</option>
+                <option value="0.12">0.12 m/s (Moderate)</option>
+                <option value="0.15">0.15 m/s (Fast)</option>
+              </select>
+            </div>
+            <div class="row">
+              <button id="btn-pick-start-pose">Click Map to Set Start</button>
+              <button id="btn-pose-home">Set Pose = HOME</button>
+              <button id="btn-apply-start-pose" class="primary">Apply Pose to Robot</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Robot Demo Diagnostics</h2>
+            <div class="tray-badge" id="demo-status-banner">IDLE — Select a Table</div>
+            <div class="kv">
+              <span>Demo State / Control Mode <span class="tag tag-cfg">Cfg</span>:</span><strong id="demo-mode-ctrl">IDLE / STOPPED</strong>
+              <span>Target Table:</span><strong id="demo-dest">None</strong>
+              <span>Path Status / Distance:</span><strong id="demo-path-status">Not planned (0.00 m)</strong>
+              <span>Heading Estimate <span class="tag tag-est">Est</span>:</span><strong id="demo-est-h">--</strong>
+              <span>Target Heading <span class="tag tag-cfg">Cfg</span>:</span><strong id="demo-tgt-h">--</strong>
+              <span>Heading Error <span class="tag tag-est">Est</span>:</span><strong id="demo-h-err">--</strong>
+              <span>Gyroscope Z Rate <span class="tag tag-meas">Meas</span>:</span><strong id="demo-gyro-z">--</strong>
+              <span>IMU dt / Bias <span class="tag tag-meas">Meas</span>:</span><strong id="demo-imu-meta">--</strong>
+              <span>Motor PWM (L / R) <span class="tag tag-cfg">Cfg</span>:</span><strong id="demo-pwm">--</strong>
+              <span>Encoders L / R (No dir!) <span class="tag tag-meas">Meas</span>:</span><strong id="demo-enc">--</strong>
+              <span>Ultrasonic L / C / R <span class="tag tag-meas">Meas</span>:</span><strong id="demo-us">--</strong>
+              <span>Robot Position (X, Y) <span class="tag tag-est">Est</span>:</span><strong id="demo-xy">--</strong>
+              <span>Delivery Progress:</span><strong id="demo-progress-text">0%</strong>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" id="demo-progress-bar"></div></div>
+            <canvas id="demo-gyro-chart" width="440" height="145"></canvas>
+            <p class="hint">Chart: Cyan = Heading Error (deg) | Amber = Gyro Z Rate (deg/s) | Dashed Gray = 0°</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MAPPED TABLE NAV (EDITED AUTONOMOUS MAP + PHYSICAL TABLE DELIVERY) -->
+    <section id="tab-mappednav" class="panel">
+      <div class="demo-banner" id="mappednav-banner">
+        <div>
+          <strong>MAPPED TABLE NAV — AUTONOMOUS MAPPED FLOOR DELIVERY</strong>
+          <div class="hint" style="margin-top:2px;color:#e2e8f0;">
+            Navigates using the edited Autonomous Mapping floor map (saved separately from Robot Demo). Load &amp; edit walls/tables in Map Editor first.
+          </div>
+        </div>
+        <span class="badge badge-hw" id="mappednav-state-badge">IDLE</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Edited Autonomous Map (Click Table to Deliver)</h2>
+          <div class="row">
+            <button id="btn-mnav-load-editor" class="primary">Load Map from Map Editor</button>
+            <button id="btn-mnav-load">Reload Saved Map (Flash)</button>
+            <button id="btn-mnav-find" class="primary" disabled>Find Path</button>
+            <button id="btn-mnav-start" class="success" disabled>Start Delivery</button>
+            <button id="btn-mnav-stop" class="danger">Stop Robot</button>
+            <button id="btn-mnav-home" class="primary">Return Home</button>
+            <button id="btn-mnav-reset" class="warn">Reset Pose</button>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <label><input type="checkbox" id="chk-mnav-require-ir" /> Require Tray Item (IR) to Start</label>
+            <span class="badge" id="mnav-tray-pill">TRAY: UNKNOWN</span>
+          </div>
+          <div class="table-grid" id="mappednav-table-grid"></div>
+          <canvas id="mappednav-map-canvas" width="460" height="540"></canvas>
+          <p class="hint">
+            Legend: Cyan Line = A* Path | Green Circle = START | Yellow Ring = Target Table | Green Pad = HOME | White Dot = Robot Estimate
+          </p>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Starting Pose Calibration &amp; Speed</h2>
+            <div class="kv-form">
+              <label for="inp-mnav-start-x">Start X (m):</label>
+              <input id="inp-mnav-start-x" type="number" step="0.05" value="0.00" />
+              <label for="inp-mnav-start-y">Start Y (m):</label>
+              <input id="inp-mnav-start-y" type="number" step="0.05" value="0.00" />
+              <label for="inp-mnav-start-deg">Heading (deg, 90=+Y):</label>
+              <input id="inp-mnav-start-deg" type="number" step="5" value="90" />
+              <label for="sel-mnav-speed">Speed Limit <span class="tag tag-cfg">Cfg</span>:</label>
+              <select id="sel-mnav-speed">
+                <option value="0.08">0.08 m/s (Conservative)</option>
+                <option value="0.10" selected>0.10 m/s (Nav Default)</option>
+                <option value="0.12">0.12 m/s (Moderate)</option>
+                <option value="0.15">0.15 m/s (Fast)</option>
+              </select>
+            </div>
+            <div class="row">
+              <button id="btn-mnav-pick-start">Click Map to Set Start</button>
+              <button id="btn-mnav-pose-home">Set Pose = HOME</button>
+              <button id="btn-mnav-apply-pose" class="primary">Apply Pose to Robot</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Mapped Navigation Diagnostics</h2>
+            <div class="tray-badge" id="mappednav-status-banner">IDLE — Select a Table</div>
+            <div class="kv">
+              <span>Nav State / Control Mode <span class="tag tag-cfg">Cfg</span>:</span><strong id="mappednav-mode-ctrl">IDLE / STOPPED</strong>
+              <span>Target Table:</span><strong id="mappednav-dest">None</strong>
+              <span>Path Status / Distance:</span><strong id="mappednav-path-status">Not planned (0.00 m)</strong>
+              <span>Heading Estimate <span class="tag tag-est">Est</span>:</span><strong id="mappednav-est-h">--</strong>
+              <span>Target Heading <span class="tag tag-cfg">Cfg</span>:</span><strong id="mappednav-tgt-h">--</strong>
+              <span>Heading Error <span class="tag tag-est">Est</span>:</span><strong id="mappednav-h-err">--</strong>
+              <span>Gyroscope Z Rate <span class="tag tag-meas">Meas</span>:</span><strong id="mappednav-gyro-z">--</strong>
+              <span>IMU dt / Bias <span class="tag tag-meas">Meas</span>:</span><strong id="mappednav-imu-meta">--</strong>
+              <span>Motor PWM (L / R) <span class="tag tag-cfg">Cfg</span>:</span><strong id="mappednav-pwm">--</strong>
+              <span>Encoders L / R (No dir!) <span class="tag tag-meas">Meas</span>:</span><strong id="mappednav-enc">--</strong>
+              <span>Ultrasonic L / C / R <span class="tag tag-meas">Meas</span>:</span><strong id="mappednav-us">--</strong>
+              <span>Robot Position (X, Y) <span class="tag tag-est">Est</span>:</span><strong id="mappednav-xy">--</strong>
+              <span>Delivery Progress:</span><strong id="mappednav-progress-text">0%</strong>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" id="mappednav-progress-bar"></div></div>
+            <canvas id="mappednav-gyro-chart" width="440" height="145"></canvas>
+            <p class="hint">Chart: Cyan = Heading Error (deg) | Amber = Gyro Z Rate (deg/s) | Dashed Gray = 0°</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MANUAL CONTROL (ISOLATED FROM AUTO MAPPING & MAP EDITOR) -->
+    <section id="tab-manual" class="panel">
+      <div class="card">
+        <h2>Manual Control (Touch / Mouse Joystick &amp; Trim)</h2>
+        <div class="kv">
+          <span>State / Safety:</span><strong id="drv-core-state">IDLE (ok)</strong>
+          <span>IMU (MPU6050) <span class="tag tag-meas">Meas</span>:</span><strong id="drv-imu">--</strong>
+          <span>Localization Conf <span class="tag tag-est">Est</span>:</span><strong id="drv-loc-conf">--%</strong>
+          <span>Motor Output (L / R) <span class="tag tag-cfg">Cfg</span>:</span><strong id="drv-pwm">L: 0 (0) | R: 0 (0)</strong>
+          <span>Encoders (L / R ticks) <span class="tag tag-meas">Meas</span>:</span><strong id="drv-enc">0 / 0</strong>
+          <span>Ultrasonic (L / C / R) <span class="tag tag-meas">Meas</span>:</span><strong id="drv-us">-- / -- / -- m</strong>
+          <span>Servo Center Trim <span class="tag tag-cfg">Cfg</span>:</span><strong id="drv-servo-trim">0°</strong>
+        </div>
+        <canvas id="joystick-canvas" width="220" height="220"></canvas>
+        <div class="row">
+          <button data-btn-drive="0.22,0">Forward</button>
+          <button data-btn-drive="0,1.2">Turn Left</button>
+          <button id="btn-drive-stop" class="warn">STOP</button>
+          <button data-btn-drive="0,-1.2">Turn Right</button>
+          <button data-btn-drive="-0.22,0">Reverse</button>
+          <button id="btn-scan-now">Stationary Single Scan</button>
+          <button id="btn-return-home">Manual Return Home</button>
+        </div>
+        <div class="row">
+          <span>Align Servo Forward:</span>
+          <button data-servo-trim="-90">-90°</button>
+          <button data-servo-trim="-15" data-servo-delta="1">-15°</button>
+          <button data-servo-trim="-5" data-servo-delta="1">-5°</button>
+          <button data-servo-trim="0">0°</button>
+          <button data-servo-trim="5" data-servo-delta="1">+5°</button>
+          <button data-servo-trim="15" data-servo-delta="1">+15°</button>
+          <button data-servo-trim="90">+90°</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SETTINGS, HARDWARE BENCH TEST & LIVE LOGS -->
+    <section id="tab-settings" class="panel">
+      <div class="grid2">
+        <div class="card">
+          <h2>1. Hardware Calibration &amp; Component Check</h2>
+          <div class="kv">
+            <span>IMU (MPU6050) <span class="tag tag-meas">Meas</span>:</span><strong id="tune-imu">--</strong>
+            <span>Encoders (L / R) <span class="tag tag-meas">Meas</span>:</span><strong id="tune-enc">0 / 0</strong>
+            <span>Ultrasonic (L / C / R) <span class="tag tag-meas">Meas</span>:</span><strong id="tune-us">--</strong>
+            <span>Servo (Angle / Trim):</span><strong id="tune-servo">0° / 0°</strong>
+            <span>Tray IR (GPIO 40) <span class="tag tag-meas">Meas</span>:</span><strong id="tune-tray">--</strong>
+            <span>Buzzer (GPIO 41) <span class="tag tag-cfg">Cfg</span>:</span><strong id="tune-buzzer">--</strong>
+            <span>Last Sensor OK / Timeouts:</span><strong id="diag-sensor-health">-- ms / 0</strong>
+            <span>Nav Failures / Last Cmd:</span><strong id="diag-nav-failures">0 / --</strong>
+          </div>
+          <div class="row">
+            <button id="btn-tune-recal-imu" class="primary">Calibrate IMU Bias (Stationary)</button>
+            <button id="btn-tune-reset-enc">Reset Encoders (0/0)</button>
+            <button id="btn-tune-test-buzzer">Test Buzzer</button>
+          </div>
+          <div class="row">
+            <label>Servo Test (<span id="lbl-test-servo">0</span>°):
+              <input id="rng-test-servo" type="range" min="-90" max="90" step="5" value="0" />
+            </label>
+            <button id="btn-test-servo-go">Move Servo</button>
+            <button id="btn-test-servo-zero">Center (0°)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Direct Motor Bench Test (Wheels Raised)</h2>
+          <p class="hint">Verify left/right polarity and direction on a stand before floor movement.</p>
+          <div class="row">
+            <label>Test PWM (<span id="lbl-test-pwm">160</span>):
+              <input id="rng-test-pwm" type="range" min="80" max="255" step="5" value="160" />
+            </label>
+            <label>Pulse ms:
+              <select id="sel-test-ms">
+                <option value="500">500 ms</option>
+                <option value="1500" selected>1500 ms</option>
+                <option value="3000">3000 ms</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button data-test-motor="L,1">Left Fwd</button>
+            <button data-test-motor="L,-1">Left Rev</button>
+            <button data-test-motor="R,1">Right Fwd</button>
+            <button data-test-motor="R,-1">Right Rev</button>
+          </div>
+          <div class="row">
+            <button data-test-motor="B,1">Both Fwd</button>
+            <button data-test-motor="B,-1">Both Rev</button>
+            <button id="btn-test-motor-stop" class="danger">STOP MOTORS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Drive Control &amp; Hardware Configuration</h2>
+        <div class="kv">
+          <label for="tun-min-pwm">Min Drive PWM (70–220):</label>
+          <input id="tun-min-pwm" type="number" min="70" max="220" step="5" value="150" />
+
+          <label for="tun-gyro-gain">Gyro Straight Assist Gain (0.0–4.0):</label>
+          <input id="tun-gyro-gain" type="number" min="0.0" max="4.0" step="0.1" value="1.50" />
+
+          <label for="tun-obs-dist">Obstacle Stop Distance (m):</label>
+          <input id="tun-obs-dist" type="number" min="0.12" max="0.80" step="0.02" value="0.30" />
+
+          <label for="tun-drv-spd">Manual Drive Speed (m/s):</label>
+          <input id="tun-drv-spd" type="number" min="0.08" max="0.50" step="0.01" value="0.25" />
+
+          <label for="tun-mot-bal">Motor Balance % (- slows R / + slows L):</label>
+          <input id="tun-mot-bal" type="number" min="-35" max="35" step="1" value="0" />
+
+          <label for="tun-imu-sign">IMU Gyro Z Sign:</label>
+          <select id="tun-imu-sign">
+            <option value="1">+1 (Normal: CCW = +)</option>
+            <option value="-1">-1 (Inverted: Upside-down)</option>
+          </select>
+
+          <label for="tun-l-sign">Left Motor Polarity:</label>
+          <select id="tun-l-sign">
+            <option value="1">+1 (Normal)</option>
+            <option value="-1">-1 (Inverted)</option>
+          </select>
+
+          <label for="tun-r-sign">Right Motor Polarity:</label>
+          <select id="tun-r-sign">
+            <option value="1">+1 (Normal)</option>
+            <option value="-1">-1 (Inverted)</option>
+          </select>
+
+          <label for="tun-ir-lvl">Tray IR Active Level:</label>
+          <select id="tun-ir-lvl">
+            <option value="0">0 (Active LOW)</option>
+            <option value="1">1 (Active HIGH)</option>
+          </select>
+
+          <label for="tun-kp">PID Kp (0.1–4.0):</label>
+          <input id="tun-kp" type="number" min="0.1" max="4.0" step="0.05" value="1.10" />
+
+          <label for="tun-ki">PID Ki (0.0–3.0):</label>
+          <input id="tun-ki" type="number" min="0.0" max="3.0" step="0.05" value="1.80" />
+
+          <label for="tun-map-spd">Legacy Map Speed (m/s):</label>
+          <input id="tun-map-spd" type="number" min="0.08" max="0.28" step="0.01" value="0.22" />
+
+          <label for="tun-drift-pen">Localization Drift Penalty (0=off):</label>
+          <input id="tun-drift-pen" type="number" min="0" max="50" step="1" value="0" />
+
+          <label for="tun-open-loop">Open-Loop Drive (Bypass PID):</label>
+          <input id="tun-open-loop" type="checkbox" />
+
+          <label for="tun-buz-en">Buzzer Alerts Enabled (GPIO 41):</label>
+          <input id="tun-buz-en" type="checkbox" checked />
+
+          <label for="tun-buz-tone">Buzzer Module Type:</label>
+          <select id="tun-buz-tone">
+            <option value="0" selected>Active Buzzer (HIGH DC)</option>
+            <option value="1">Passive Piezo (2.4 kHz Tone)</option>
+          </select>
+        </div>
+        <div class="row">
+          <button id="btn-tun-apply" class="primary">Apply Live</button>
+          <button id="btn-tun-save" class="success">Save to Flash</button>
+          <button id="btn-tun-reset" class="warn">Reset Defaults</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Live Logs &amp; Telemetry Markers</h2>
+        <div class="row">
+          <label>Log Profile:
+            <select id="sel-log-profile">
+              <option value="off">off</option>
+              <option value="events">events</option>
+              <option value="normal" selected>normal</option>
+              <option value="verbose">verbose</option>
+            </select>
+          </label>
+          <input id="inp-session-name" value="expo_run" placeholder="Session name" />
+          <button id="btn-set-session">Set Session</button>
+          <input id="inp-mark-note" placeholder="MARK note (e.g. obstacle test)" />
+          <button id="btn-mark">MARK</button>
+        </div>
+        <pre id="diag-log"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="map_renderer.js"></script>
+  <script src="joystick.js"></script>
+  <script src="expo_demo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

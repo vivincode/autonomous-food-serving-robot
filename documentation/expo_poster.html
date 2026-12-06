@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Autonomous Food-Serving Robot — Expo Poster</title>
+<style>
+  @page {
+    size: 420mm 297mm; /* A3 Landscape */
+    margin: 7mm;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .poster {
+    width: 1536px;
+    min-height: 1066px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .hdr {
+    background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .hdr h1 { margin: 0 0 3px 0; font-size: 25px; letter-spacing: 0.2px; }
+  .hdr p { margin: 0; font-size: 12.5px; color: #cbd5e1; }
+  .kpis { display: flex; gap: 10px; }
+  .kpi {
+    background: rgba(15, 23, 42, 0.48);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 7px;
+    padding: 7px 12px;
+    text-align: center;
+    min-width: 125px;
+  }
+  .kpi small { display: block; font-size: 9.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi strong { font-size: 16px; color: #38bdf8; }
+
+  /* Grid Layout: 2 rows x 2 wide columns */
+  .row-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+  .panel {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+  .panel-title h2 {
+    margin: 0;
+    font-size: 14.5px;
+    color: #1e3a8a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .tag-red { background: #fee2e2; color: #991b1b; }
+  .tag-green { background: #dcfce7; color: #166534; }
+
+  svg { width: 100%; height: auto; display: block; }
+
+  /* Test results table */
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .m-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #10b981;
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .m-box.blue { border-left-color: #2563eb; }
+  .m-box small { display: block; font-size: 9px; color: #64748b; text-transform: uppercase; }
+  .m-box strong { font-size: 14px; color: #0f172a; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.3px;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 3.5px 6px;
+    text-align: left;
+  }
+  th { background: #1e293b; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .pass { color: #15803d; font-weight: 700; }
+
+  .note-foot {
+    margin-top: 6px;
+    font-size: 9.8px;
+    color: #475569;
+    background: #fff;
+    border: 1px dashed #94a3b8;
+    border-radius: 5px;
+    padding: 5px 8px;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- TOP BANNER -->
+  <header class="hdr">
+    <div>
+      <h1>Autonomous Indoor Food-Serving Robot (ESP32-S3)</h1>
+      <p>SLAM Frontier Mapping &bull; Visual Map Editor &bull; A* Path Planning &bull; Tray IR Item Detection &amp; Buzzer Alerts &bull; Failsafe Motion Control</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>Host Benchmark</small><strong>10 / 10 (100%)</strong></div>
+      <div class="kpi"><small>C++ Unit Suites</small><strong>63 / 63 PASS</strong></div>
+      <div class="kpi"><small>Obstacle Stop</small><strong>0.30 m (0.36 m Clr)</strong></div>
+      <div class="kpi"><small>Dual-Core Loops</small><strong>100 Hz / 50 Hz PID</strong></div>
+    </div>
+  </header>
+
+  <!-- ROW 1: BLOCK DIAGRAM + STATE MACHINE -->
+  <div class="row-grid">
+
+    <!-- 1. BLOCK DIAGRAM -->
+    <section class="panel">
+      <div class="panel-title">
+        <h2>1. System Block Diagram (Inputs &rarr; Processing &rarr; Outputs)</h2>
+        <span class="tag">DUAL-CORE ARCHITECTURE</span>
+      </div>
+      <svg viewBox="0 0 720 350" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+          </marker>
+        </defs>
+
+        <!-- Column Headers -->
+        <rect x="8" y="6" width="198" height="26" rx="5" fill="#0f766e"/>
+        <text x="107" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">INPUTS (SENSORS &amp; UI)</text>
+
+        <rect x="234" y="6" width="254" height="26" rx="5" fill="#1d4ed8"/>
+        <text x="361" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">PROCESSING (ESP32-S3-N16R8)</text>
+
+        <rect x="516" y="6" width="196" height="26" rx="5" fill="#b45309"/>
+        <text x="614" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">OUTPUTS (ACTUATORS &amp; UI)</text>
+
+        <!-- INPUT BOXES -->
+        <rect x="8" y="42" width="198" height="50" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+        <text x="107" y="61" text-anchor="middle" font-size="11" font-weight="bold" fill="#155e75">3x HC-SR04 Ultrasonics</text>
+        <text x="107" y="77" text-anchor="middle" font-size="9.5" fill="#334155">Center (Servo) + Left + Right (ECHO /3.3V)</text>
+
+        <rect x="8" y="100" width="198" height="44" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+        <text x="107" y="118" text-anchor="middle" font-size="11" font-weight="bold" fill="#155e75">MPU6050 IMU (I2C Gyro)</text>
+        <text x="107" y="134" text-anchor="middle" font-size="9.5" fill="#334155">Z-axis Turn Rate &amp; Startup Bias Cal</text>
+
+        <rect x="8" y="152" width="198" height="44" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+        <text x="107" y="170" text-anchor="middle" font-size="11" font-weight="bold" fill="#155e75">2x LM393 Wheel Encoders</text>
+        <text x="107" y="186" text-anchor="middle" font-size="9.5" fill="#334155">Left &amp; Right Interrupt Tick Counters</text>
+
+        <rect x="8" y="204" width="198" height="46" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="107" y="222" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">MH IR Tray Sensor (GPIO 40)</text>
+        <text x="107" y="238" text-anchor="middle" font-size="9.5" fill="#334155">50ms Debounce + 800ms/2000ms Confirm</text>
+
+        <rect x="8" y="258" width="198" height="48" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="107" y="276" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">Web Dashboard Commands</text>
+        <text x="107" y="292" text-anchor="middle" font-size="9.5" fill="#334155">Wi-Fi SoftAP (192.168.4.1) &bull; E-Stop</text>
+
+        <rect x="8" y="314" width="198" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="107" y="333" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#991b1b">Physical E-Stop Switch (Motor Cut)</text>
+
+        <!-- PROCESSING BOX -->
+        <rect x="234" y="42" width="254" height="302" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+        <!-- Core 0 -->
+        <rect x="246" y="52" width="230" height="82" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.3"/>
+        <text x="361" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">Core 0: Network, Storage &amp; API</text>
+        <text x="361" y="86" text-anchor="middle" font-size="9.5" fill="#334155">AsyncHTTP + WebSocket (/ws) + SSE Logs</text>
+        <text x="361" y="101" text-anchor="middle" font-size="9.5" fill="#334155">LittleFS Flash: /map.bin, /demo_map.bin,</text>
+        <text x="361" y="116" text-anchor="middle" font-size="9.5" fill="#334155">/mapped_nav_map.bin, /tables.json, /tuning</text>
+        <text x="361" y="129" text-anchor="middle" font-size="8.8" fill="#1d4ed8">POD Command Queue (Lock-Free Handover)</text>
+
+        <!-- Core 1 -->
+        <rect x="246" y="144" width="230" height="190" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="361" y="162" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">Core 1: Real-Time Safety &amp; Control</text>
+        <rect x="256" y="170" width="210" height="28" rx="4" fill="#fee2e2" stroke="#ef4444"/>
+        <text x="361" y="188" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#991b1b">Safety Supervisor + Hardware Watchdog</text>
+
+        <rect x="256" y="204" width="210" height="28" rx="4" fill="#ffffff" stroke="#86efac"/>
+        <text x="361" y="222" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#0f172a">Finite State Machine (14 Core / 9 Delivery)</text>
+
+        <rect x="256" y="238" width="210" height="28" rx="4" fill="#ffffff" stroke="#86efac"/>
+        <text x="361" y="256" text-anchor="middle" font-size="9.8" fill="#0f172a">100 Hz Odometry + Confidence Estimator</text>
+
+        <rect x="256" y="272" width="210" height="26" rx="4" fill="#ffffff" stroke="#86efac"/>
+        <text x="361" y="289" text-anchor="middle" font-size="9.8" fill="#0f172a">Occupancy Grid Raycaster + A* + Frontiers</text>
+
+        <rect x="256" y="303" width="210" height="24" rx="4" fill="#ffffff" stroke="#86efac"/>
+        <text x="361" y="319" text-anchor="middle" font-size="9.8" fill="#0f172a">50 Hz Wheel PID + Non-Blocking Buzzer</text>
+
+        <!-- OUTPUT BOXES -->
+        <rect x="516" y="42" width="196" height="58" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="614" y="61" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">L298N + 2x TT Motors</text>
+        <text x="614" y="77" text-anchor="middle" font-size="9.5" fill="#334155">1 kHz PWM (ENA/ENB) + Dir (IN1..IN4)</text>
+        <text x="614" y="92" text-anchor="middle" font-size="9" fill="#9a3412">Slew-limited smooth acceleration</text>
+
+        <rect x="516" y="108" width="196" height="52" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="614" y="128" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">SG90 Scanner Servo</text>
+        <text x="614" y="145" text-anchor="middle" font-size="9.5" fill="#334155">50 Hz PWM (-90&deg;..+90&deg;; Parks at 0&deg;)</text>
+
+        <rect x="516" y="168" width="196" height="56" rx="6" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+        <text x="614" y="187" text-anchor="middle" font-size="11" font-weight="bold" fill="#854d0e">Buzzer (GPIO 41) &amp; LED</text>
+        <text x="614" y="203" text-anchor="middle" font-size="9.5" fill="#334155">Item Placed / Table / Pickup / Warn</text>
+        <text x="614" y="216" text-anchor="middle" font-size="9" fill="#854d0e">Active DC HIGH or 2.4 kHz Piezo Tone</text>
+
+        <rect x="516" y="232" width="196" height="112" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="614" y="253" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">Live Telemetry &amp; Map View</text>
+        <text x="614" y="272" text-anchor="middle" font-size="9.5" fill="#334155">&bull; Occupancy Grid &amp; A* Path Plot</text>
+        <text x="614" y="288" text-anchor="middle" font-size="9.5" fill="#334155">&bull; Heading Error &amp; Gyro Chart</text>
+        <text x="614" y="304" text-anchor="middle" font-size="9.5" fill="#334155">&bull; Tray IR / Delivery State Badge</text>
+        <text x="614" y="320" text-anchor="middle" font-size="9.5" fill="#334155">&bull; JSONL Session Logs (/logs)</text>
+
+        <!-- Arrows In -> Proc -->
+        <line x1="206" y1="67" x2="232" y2="67" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+        <line x1="206" y1="122" x2="232" y2="122" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+        <line x1="206" y1="174" x2="232" y2="174" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+        <line x1="206" y1="227" x2="232" y2="227" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+        <line x1="206" y1="282" x2="232" y2="282" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+        <line x1="206" y1="329" x2="232" y2="329" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrB)"/>
+
+        <!-- Arrows Proc -> Out -->
+        <line x1="488" y1="71" x2="514" y2="71" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+        <line x1="488" y1="134" x2="514" y2="134" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+        <line x1="488" y1="196" x2="514" y2="196" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+        <line x1="488" y1="276" x2="514" y2="276" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrB)"/>
+      </svg>
+    </section>
+
+    <!-- 2. STATE MACHINE DIAGRAM (WITH FAILSAFE) -->
+    <section class="panel">
+      <div class="panel-title">
+        <h2>2. State Machine &amp; Failsafe Logic</h2>
+        <span class="tag tag-red">SAFETY-GATED TRANSITIONS</span>
+      </div>
+      <svg viewBox="0 0 720 350" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+          </marker>
+          <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+          </marker>
+        </defs>
+
+        <!-- Boot -> Init -> Idle -->
+        <rect x="12" y="16" width="84" height="34" rx="17" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+        <text x="54" y="37" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">BOOT</text>
+
+        <rect x="124" y="16" width="112" height="34" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+        <text x="180" y="37" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369a1">INITIALIZING</text>
+
+        <rect x="272" y="14" width="130" height="38" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="337" y="37" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">IDLE (Safe Stop)</text>
+
+        <line x1="96" y1="33" x2="122" y2="33" stroke="#334155" stroke-width="1.6" marker-end="url(#arrS)"/>
+        <line x1="236" y1="33" x2="270" y2="33" stroke="#334155" stroke-width="1.6" marker-end="url(#arrS)"/>
+        <text x="253" y="25" text-anchor="middle" font-size="8.5" fill="#15803d">IMU OK</text>
+
+        <!-- Mapping Branch (Right of IDLE) -->
+        <rect x="466" y="12" width="114" height="40" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="523" y="30" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#5b21b6">MANUAL_MAPPING</text>
+        <text x="523" y="44" text-anchor="middle" font-size="8.8" fill="#4c1d95">Joystick + Scan</text>
+
+        <rect x="594" y="12" width="118" height="40" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="653" y="30" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#5b21b6">AUTO_MAPPING</text>
+        <text x="653" y="44" text-anchor="middle" font-size="8.8" fill="#4c1d95">Sweep + Frontier</text>
+
+        <line x1="402" y1="26" x2="464" y2="26" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS)"/>
+        <line x1="464" y1="40" x2="404" y2="40" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS)"/>
+        <path d="M 337 14 L 337 4 L 653 4 L 653 10" fill="none" stroke="#7c3aed" stroke-width="1.3" marker-end="url(#arrS)"/>
+        <rect x="444" y="0" width="174" height="11" rx="2" fill="#ffffff"/>
+        <text x="531" y="8" text-anchor="middle" font-size="7.8" font-weight="bold" fill="#5b21b6">Autonomous Mapping / Complete -&gt; IDLE</text>
+
+        <!-- Delivery / Nav Flow -->
+        <rect x="14" y="84" width="144" height="42" rx="7" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+        <text x="86" y="102" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#854d0e">TRAY IR CHECK</text>
+        <text x="86" y="116" text-anchor="middle" font-size="8.8" fill="#713f12">ITEM_PRESENT (Beep)</text>
+
+        <rect x="190" y="84" width="112" height="42" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="246" y="102" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e3a8a">PLANNING</text>
+        <text x="246" y="116" text-anchor="middle" font-size="8.8" fill="#1e40af">A* Smoothed Route</text>
+
+        <rect x="334" y="84" width="144" height="42" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="406" y="102" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#1e3a8a">NAVIGATING</text>
+        <text x="406" y="116" text-anchor="middle" font-size="8.8" fill="#1e40af">PID + Gyro Turns</text>
+
+        <rect x="520" y="84" width="186" height="42" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="613" y="102" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#166534">ARRIVED / WAIT REMOVAL</text>
+        <text x="613" y="116" text-anchor="middle" font-size="8.8" fill="#166534">Buzzer Alert -&gt; Return Home</text>
+
+        <line x1="305" y1="52" x2="265" y2="82" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS)"/>
+        <text x="256" y="65" text-anchor="end" font-size="8.2" font-weight="bold" fill="#334155">Goto Table</text>
+        <line x1="158" y1="105" x2="188" y2="105" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS)"/>
+        <line x1="302" y1="105" x2="332" y2="105" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS)"/>
+        <line x1="478" y1="105" x2="518" y2="105" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS)"/>
+
+        <!-- Obstacle Replan Loop -->
+        <rect x="260" y="154" width="154" height="36" rx="7" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="337" y="170" text-anchor="middle" font-size="10" font-weight="bold" fill="#9a3412">OBSTACLE_DETECTED</text>
+        <text x="337" y="183" text-anchor="middle" font-size="8.5" fill="#7c2d12">Stop if &lt; 0.30 m + Scan</text>
+
+        <rect x="444" y="154" width="126" height="36" rx="7" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="507" y="170" text-anchor="middle" font-size="10" font-weight="bold" fill="#9a3412">REPLANNING</text>
+        <text x="507" y="183" text-anchor="middle" font-size="8.5" fill="#7c2d12">Alternate A* Path</text>
+
+        <line x1="382" y1="126" x2="354" y2="152" stroke="#ea580c" stroke-width="1.6" marker-end="url(#arrS)"/>
+        <line x1="414" y1="172" x2="442" y2="172" stroke="#ea580c" stroke-width="1.6" marker-end="url(#arrS)"/>
+        <line x1="482" y1="154" x2="440" y2="128" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arrS)"/>
+
+        <!-- Return Home arrow back to PLANNING -->
+        <path d="M 613 126 L 613 211 L 222 211 L 222 128" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrS)"/>
+        <rect x="332" y="202" width="172" height="14" rx="3" fill="#ffffff"/>
+        <text x="418" y="212" text-anchor="middle" font-size="8.4" fill="#15803d" font-weight="bold">Item Removed -&gt; Auto Return Home</text>
+
+        <!-- FAILSAFE ZONE -->
+        <rect x="12" y="224" width="696" height="118" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="24" y="244" font-size="11.5" font-weight="bold" fill="#991b1b">FAILSAFE STATES (Highest Priority Override: Immediate 0 PWM Motor Stop + Safe Servo Park)</text>
+
+        <rect x="24" y="256" width="154" height="52" rx="6" fill="#991b1b"/>
+        <text x="101" y="276" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fff">EMERGENCY_STOP</text>
+        <text x="101" y="292" text-anchor="middle" font-size="8.5" fill="#fecaca">HW/SW E-Stop Latched</text>
+        <text x="101" y="303" text-anchor="middle" font-size="8" fill="#fef08a">Needs Operator Clear</text>
+
+        <rect x="192" y="256" width="154" height="52" rx="6" fill="#b91c1c"/>
+        <text x="269" y="276" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fff">SENSOR_ERROR</text>
+        <text x="269" y="292" text-anchor="middle" font-size="8.5" fill="#fecaca">IMU Offline / US Timeout</text>
+        <text x="269" y="303" text-anchor="middle" font-size="8" fill="#fef08a">&gt; 4000 ms Auto-Recover</text>
+
+        <rect x="360" y="256" width="160" height="52" rx="6" fill="#b91c1c"/>
+        <text x="440" y="276" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#fff">LOCALIZATION_ERROR</text>
+        <text x="440" y="292" text-anchor="middle" font-size="8.5" fill="#fecaca">Pose Confidence &lt; 30%</text>
+        <text x="440" y="303" text-anchor="middle" font-size="8" fill="#fef08a">Reset Home Clears</text>
+
+        <rect x="534" y="256" width="160" height="52" rx="6" fill="#c2410c"/>
+        <text x="614" y="276" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fff">COMM_TIMEOUT</text>
+        <text x="614" y="292" text-anchor="middle" font-size="8.5" fill="#ffedd5">No Heartbeat &gt; 2000 ms</text>
+        <text x="614" y="303" text-anchor="middle" font-size="8" fill="#fef08a">Halt Motors Until Reconnect</text>
+
+        <text x="360" y="330" text-anchor="middle" font-size="9" font-weight="bold" fill="#991b1b">Any Running State -&gt; Failsafe Trigger -&gt; Motors Off | Clear Condition + Operator Reset -&gt; IDLE</text>
+        <line x1="101" y1="126" x2="101" y2="222" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arrR)"/>
+        <line x1="180" y1="50" x2="246" y2="222" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#arrR)"/>
+      </svg>
+    </section>
+
+    <!-- 3. CIRCUIT & POWER ISOLATION DIAGRAM -->
+    <section class="panel">
+      <div class="panel-title">
+        <h2>3. Circuit, Wiring &amp; Dual-Rail Power Schematic</h2>
+        <span class="tag tag-green">ESP32-S3-N16R8 VERIFIED GPIOS</span>
+      </div>
+      <svg viewBox="0 0 720 385" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+          </marker>
+        </defs>
+
+        <!-- POWER RAIL TOP: MOTOR POWER -->
+        <rect x="8" y="8" width="704" height="58" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="18" y="24" font-size="10" font-weight="bold" fill="#9a3412">ISOLATED MOTOR POWER RAIL (7.0-7.5 V Regulated)</text>
+
+        <rect x="18" y="30" width="114" height="28" rx="4" fill="#ffedd5" stroke="#c2410c"/>
+        <text x="75" y="48" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#7c2d12">3S 18650 + BMS</text>
+
+        <rect x="148" y="30" width="96" height="28" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+        <text x="196" y="48" text-anchor="middle" font-size="9" font-weight="bold" fill="#991b1b">Switch+Fuse+E-Stop</text>
+
+        <rect x="260" y="30" width="128" height="28" rx="4" fill="#ffedd5" stroke="#c2410c"/>
+        <text x="324" y="48" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#7c2d12">XL4005 Buck (7.2 V)</text>
+
+        <rect x="408" y="30" width="150" height="28" rx="4" fill="#fed7aa" stroke="#9a3412"/>
+        <text x="483" y="48" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#7c2d12">L298N VS (+470 uF Cap)</text>
+
+        <rect x="576" y="30" width="126" height="28" rx="4" fill="#fde68a" stroke="#b45309"/>
+        <text x="639" y="48" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#78350f">2x TT Motors (5-5.5 V)</text>
+
+        <line x1="132" y1="44" x2="146" y2="44" stroke="#9a3412" stroke-width="1.6" marker-end="url(#arrC)"/>
+        <line x1="244" y1="44" x2="258" y2="44" stroke="#9a3412" stroke-width="1.6" marker-end="url(#arrC)"/>
+        <line x1="388" y1="44" x2="406" y2="44" stroke="#9a3412" stroke-width="1.6" marker-end="url(#arrC)"/>
+        <line x1="558" y1="44" x2="574" y2="44" stroke="#9a3412" stroke-width="1.6" marker-end="url(#arrC)"/>
+
+        <!-- LOGIC POWER RAIL -->
+        <rect x="8" y="74" width="184" height="46" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="100" y="92" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">LOGIC RAIL: 5V Power Bank</text>
+        <text x="100" y="109" text-anchor="middle" font-size="8" fill="#334155">&gt;=2A -&gt; VIN + Servo + 3x US (3.3V IO)</text>
+
+        <!-- CENTER MCU: ESP32-S3-N16R8 (Wider 302px box prevents column overlap) -->
+        <rect x="206" y="76" width="302" height="266" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+        <text x="357" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#38bdf8">ESP32-S3-N16R8</text>
+        <text x="357" y="111" text-anchor="middle" font-size="8.3" fill="#94a3b8">GPIO 26-37, 19-20 Reserved</text>
+
+        <!-- Left side MCU pin labels -->
+        <text x="216" y="138" font-size="8.8" fill="#e2e8f0">GPIO 4,5,15 &rarr; Left L298N</text>
+        <text x="216" y="158" font-size="8.8" fill="#e2e8f0">GPIO 6,7,16 &rarr; Right L298N</text>
+        <text x="216" y="190" font-size="8.8" fill="#a7f3d0">GPIO 17,18 &larr; Encoders L/R</text>
+        <text x="216" y="226" font-size="8.8" fill="#fde68a">GPIO 8,9 &harr; MPU6050 I2C</text>
+        <text x="216" y="264" font-size="8.8" fill="#bae6fd">GPIO 1 &rarr; SG90 Servo PWM</text>
+        <text x="216" y="298" font-size="8.8" fill="#86efac">GPIO 40 &larr; MH IR Tray OUT</text>
+        <text x="216" y="318" font-size="8.8" fill="#fed7aa">GPIO 41 &rarr; Buzzer (+)</text>
+        <text x="216" y="334" font-size="8.5" fill="#cbd5e1">GPIO 42 &rarr; Status LED</text>
+
+        <!-- Right side MCU pin labels (Ultrasonics) -->
+        <line x1="364" y1="120" x2="364" y2="334" stroke="#334155" stroke-dasharray="3,3"/>
+        <text x="374" y="140" font-size="8.8" fill="#f8fafc">Center TRIG: GPIO 10 &rarr;</text>
+        <text x="374" y="159" font-size="8.8" fill="#fca5a5">Center ECHO: GPIO 11 &larr;</text>
+        <text x="374" y="200" font-size="8.8" fill="#f8fafc">Left TRIG: GPIO 12 &rarr;</text>
+        <text x="374" y="219" font-size="8.8" fill="#fca5a5">Left ECHO: GPIO 13 &larr;</text>
+        <text x="374" y="260" font-size="8.8" fill="#f8fafc">Right TRIG: GPIO 14 &rarr;</text>
+        <text x="374" y="279" font-size="8.8" fill="#fca5a5">Right ECHO: GPIO 21 &larr;</text>
+        <text x="374" y="318" font-size="8.6" font-weight="bold" fill="#38bdf8">COMMON STAR GND</text>
+
+        <!-- LEFT PERIPHERALS -->
+        <rect x="8" y="128" width="174" height="44" rx="5" fill="#fff7ed" stroke="#ea580c"/>
+        <text x="95" y="146" text-anchor="middle" font-size="9.4" font-weight="bold" fill="#9a3412">L298N Dual H-Bridge</text>
+        <text x="95" y="162" text-anchor="middle" font-size="8.1" fill="#334155">IN1..4 + ENA/ENB (No Jumpers)</text>
+
+        <rect x="8" y="178" width="174" height="32" rx="5" fill="#ecfdf5" stroke="#16a34a"/>
+        <text x="95" y="198" text-anchor="middle" font-size="8.9" font-weight="bold" fill="#166534">LM393 Encoders (L/R 3.3V)</text>
+
+        <rect x="8" y="216" width="174" height="32" rx="5" fill="#fefce8" stroke="#ca8a04"/>
+        <text x="95" y="236" text-anchor="middle" font-size="8.9" font-weight="bold" fill="#854d0e">MPU6050 IMU (3.3V I2C)</text>
+
+        <rect x="8" y="254" width="174" height="32" rx="5" fill="#eff6ff" stroke="#0284c7"/>
+        <text x="95" y="274" text-anchor="middle" font-size="8.9" font-weight="bold" fill="#0369a1">SG90 Servo (5V + 470 uF Cap)</text>
+
+        <rect x="8" y="292" width="174" height="50" rx="5" fill="#ecfdf5" stroke="#15803d"/>
+        <text x="95" y="310" text-anchor="middle" font-size="8.9" font-weight="bold" fill="#166534">MH IR Tray (3.3V) &amp; Buzzer</text>
+        <text x="95" y="326" text-anchor="middle" font-size="7.9" fill="#334155">OUT &lt;= 3.3V -&gt; 40 | Bz 41</text>
+
+        <!-- RIGHT PERIPHERALS: 3x ULTRASONIC + VOLTAGE DIVIDERS -->
+        <rect x="530" y="124" width="182" height="58" rx="5" fill="#ecfeff" stroke="#0891b2"/>
+        <text x="621" y="140" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#155e75">Center HC-SR04 (On Servo)</text>
+        <text x="621" y="155" text-anchor="middle" font-size="8" fill="#334155">TRIG &larr; 10 | 5V ECHO &rarr; 1k/2k &rarr; 11</text>
+        <rect x="542" y="162" width="158" height="14" rx="3" fill="#fee2e2" stroke="#ef4444"/>
+        <text x="621" y="172" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#991b1b">1 k&Omega; + 2 k&Omega; Divider (5V &rarr; 3.3V)</text>
+
+        <rect x="530" y="188" width="182" height="54" rx="5" fill="#ecfeff" stroke="#0891b2"/>
+        <text x="621" y="205" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#155e75">Left HC-SR04 (+30&deg;)</text>
+        <text x="621" y="220" text-anchor="middle" font-size="8" fill="#334155">TRIG &larr; 12 | 5V ECHO &rarr; 1k/2k &rarr; 13</text>
+        <text x="621" y="234" text-anchor="middle" font-size="7.5" fill="#991b1b">1 k&Omega; / 2 k&Omega; Divider Protected</text>
+
+        <rect x="530" y="248" width="182" height="54" rx="5" fill="#ecfeff" stroke="#0891b2"/>
+        <text x="621" y="265" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#155e75">Right HC-SR04 (-30&deg;)</text>
+        <text x="621" y="280" text-anchor="middle" font-size="8" fill="#334155">TRIG &larr; 14 | 5V ECHO &rarr; 1k/2k &rarr; 21</text>
+        <text x="621" y="294" text-anchor="middle" font-size="7.5" fill="#991b1b">1 k&Omega; / 2 k&Omega; Divider Protected</text>
+
+        <!-- Wiring lines left <-> MCU -->
+        <line x1="206" y1="148" x2="184" y2="148" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="182" y1="194" x2="204" y2="194" stroke="#16a34a" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="182" y1="232" x2="204" y2="232" stroke="#ca8a04" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="206" y1="270" x2="184" y2="270" stroke="#0284c7" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="182" y1="312" x2="204" y2="312" stroke="#15803d" stroke-width="1.4" marker-end="url(#arrC)"/>
+
+        <!-- Wiring lines MCU <-> US -->
+        <line x1="508" y1="138" x2="528" y2="138" stroke="#0891b2" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="530" y1="156" x2="510" y2="156" stroke="#dc2626" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="508" y1="198" x2="528" y2="198" stroke="#0891b2" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="530" y1="216" x2="510" y2="216" stroke="#dc2626" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="508" y1="258" x2="528" y2="258" stroke="#0891b2" stroke-width="1.4" marker-end="url(#arrC)"/>
+        <line x1="530" y1="276" x2="510" y2="276" stroke="#dc2626" stroke-width="1.4" marker-end="url(#arrC)"/>
+
+        <!-- Bottom Star Ground Bus -->
+        <rect x="8" y="352" width="704" height="24" rx="4" fill="#1e293b"/>
+        <text x="360" y="368" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#f8fafc">SINGLE COMMON STAR GROUND (Battery - &bull; Power Bank GND &bull; L298N GND &bull; ESP32 GND &bull; All Sensors GND)</text>
+      </svg>
+    </section>
+
+    <!-- 4. TESTING & RESULTS (10+ TRIALS) -->
+    <section class="panel">
+      <div class="panel-title">
+        <h2>4. Verification &amp; 10-Trial Delivery Benchmark</h2>
+        <span class="tag tag-green">HOST-VERIFIED: 10 / 10 PASS</span>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="m-box"><small>10-Trial Benchmark</small><strong>10 / 10 (100%)</strong></div>
+        <div class="m-box blue"><small>Avg Path / Compute</small><strong>2.16 m / 7.0 ms</strong></div>
+        <div class="m-box"><small>C++ Core &amp; Safety Tests</small><strong>63 / 63 Passed</strong></div>
+        <div class="m-box blue"><small>Python / JS Tool Tests</small><strong>2 / 2 + Map Suite OK</strong></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Main Delivery / Safety Task Tested</th>
+            <th>Path (m)</th>
+            <th>Waypts</th>
+            <th>Plan (&mu;s)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Home &rarr; Table T1 Approach &amp; Delivery Route</td><td>1.47 m</td><td>3</td><td>6098</td><td class="pass">PASS</td></tr>
+          <tr><td>2</td><td>Home &rarr; Table T2 Approach &amp; Delivery Route</td><td>0.72 m</td><td>2</td><td>1775</td><td class="pass">PASS</td></tr>
+          <tr><td>3</td><td>Home &rarr; Table T3 Approach &amp; Delivery Route</td><td>2.13 m</td><td>4</td><td>8738</td><td class="pass">PASS</td></tr>
+          <tr><td>4</td><td>Home &rarr; Table T4 Approach &amp; Delivery Route</td><td>2.30 m</td><td>6</td><td>6555</td><td class="pass">PASS</td></tr>
+          <tr><td>5</td><td>Home &rarr; Table T5 Approach &amp; Delivery Route</td><td>2.92 m</td><td>3</td><td>7750</td><td class="pass">PASS</td></tr>
+          <tr><td>6</td><td>Home &rarr; Table T6 Approach &amp; Delivery Route</td><td>3.64 m</td><td>8</td><td>12812</td><td class="pass">PASS</td></tr>
+          <tr><td>7</td><td>Table T3 &rarr; Table T6 Multi-Stop Route</td><td>1.62 m</td><td>3</td><td>2974</td><td class="pass">PASS</td></tr>
+          <tr><td>8</td><td>Return Home Route (Table T6 &rarr; HOME)</td><td>3.52 m</td><td>6</td><td>14035</td><td class="pass">PASS</td></tr>
+          <tr><td>9</td><td>Dynamic Obstacle Inserted in Aisle &rarr; Replan T4</td><td>2.98 m</td><td>7</td><td>9063</td><td class="pass">PASS</td></tr>
+          <tr><td>10</td><td>Autonomous RLE Flash Map &rarr; Edited Table M1</td><td>0.28 m</td><td>2</td><td>84</td><td class="pass">PASS</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note-foot">
+        <strong>Verified Numbers Above:</strong> Measured directly by <code>node tools/benchmark_10_trials.js</code> (10/10 delivery &amp; obstacle routes, 0.19 m safety inflation), <code>pio test -d firmware -e native</code> (63/63 firmware logic, PID, ultrasonic, tray IR &amp; failsafe tests), and <code>python -m unittest</code> (2/2 log analyzer tests).<br/>
+        <strong>Hardware Arena Note:</strong> Before final expo judging, repeat 10 physical floor runs using <code>tools/log_collector.py</code> &amp; fill measured stop-error (target &le; 15 cm) into <code>documentation/testing_10_trials.md</code>.
+      </div>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food-Serving Robot Simulation (SIMULATED)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Autonomous Food-Serving Robot Simulation</h1>
+      <span class="badge sim">SIMULATED — NO HARDWARE</span>
+    </div>
+    <div id="status-badges">
+      <span class="badge" id="core-state-badge">IDLE</span>
+      <span class="badge" id="delivery-state-badge">WAITING_FOR_ITEM</span>
+      <span class="badge" id="tray-badge">WAITING FOR ITEM</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="canvas-panel">
+      <div class="canvas-toolbar">
+        <label><input type="checkbox" id="chk-show-grid" checked /> Show Occupancy Grid</label>
+        <label><input type="checkbox" id="chk-show-rays" checked /> Show Ultrasonic Rays</label>
+        <button id="btn-add-obstacle">Add Movable Box</button>
+        <button id="btn-reset-sim">Reset Arena</button>
+        <span class="hint">Drag boxes to move obstacles. Click map in "Add Table" mode to place table.</span>
+      </div>
+      <div class="canvases">
+        <div>
+          <h3>Arena Truth (3 m x 4 m)</h3>
+          <canvas id="arena-canvas" width="360" height="480"></canvas>
+        </div>
+        <div>
+          <h3>Robot Occupancy Grid (5 cm cells)</h3>
+          <canvas id="grid-canvas" width="360" height="480"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <aside class="controls-panel">
+      <div class="card">
+        <h2>Manual Drive & Mapping</h2>
+        <div class="btn-grid">
+          <button data-drive="fwd">Forward</button>
+          <button data-drive="left">Turn Left</button>
+          <button data-drive="stop" class="warn">Stop</button>
+          <button data-drive="right">Turn Right</button>
+          <button data-drive="rev">Reverse</button>
+          <button id="btn-scan">Servo Scan</button>
+        </div>
+        <div class="row">
+          <label>Mode:
+            <select id="sel-mode">
+              <option value="manual">Manual Mapping</option>
+              <option value="autonomous">Autonomous Exploration (Tier 2)</option>
+            </select>
+          </label>
+          <button id="btn-auto-explore">Start Auto Explore</button>
+          <button id="btn-inject-fail" class="warn">Inject Auto Failure</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tray IR Sensor & Delivery (MH IR SIMULATED)</h2>
+        <div class="telemetry">
+          <div>Raw Pin: <strong id="tray-raw">1 (EMPTY)</strong></div>
+          <div>Confirmed: <strong id="tray-confirmed">ITEM_ABSENT</strong></div>
+          <div>Sensor: <strong id="tray-sensor-status">OK</strong></div>
+          <div>Loc Conf: <strong id="loc-conf">100%</strong></div>
+        </div>
+        <div class="row">
+          <button id="btn-place-item">Place Food on Tray</button>
+          <button id="btn-remove-item">Remove Food from Tray</button>
+          <button id="btn-tray-fault" class="warn">Toggle Sensor Fault</button>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="chk-auto-return" /> Enable Auto Return-Home</label>
+        </div>
+        <div class="row">
+          <button id="btn-add-table-mode">Add Table on Map</button>
+          <select id="sel-table"></select>
+          <button id="btn-deliver">Deliver to Table</button>
+          <button id="btn-return-home">Manual Return Home</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Safety & Shared Tests</h2>
+        <div class="row">
+          <button id="btn-estop" class="danger">EMERGENCY STOP</button>
+          <button id="btn-clear-estop">Confirm Clear E-Stop</button>
+        </div>
+        <div class="row">
+          <button id="btn-run-tests">Run Shared Core Tests (SIMULATED)</button>
+        </div>
+        <pre id="sim-log"></pre>
+      </div>
+    </aside>
+  </main>
+
+  <script src="simulation.js"></script>
+</body>
+</html>
