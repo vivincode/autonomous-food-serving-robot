@@ -2,7 +2,7 @@
 
 > **2nd Place Winner — Autonomous Systems Expo 2026** (Organised by Team Asterix, PSG Institute of Technology and Applied Research, Coimbatore • 05 Dec 2026)
 
-A smart wheeled robot that carries food trays between tables, steers around people and furniture on its own, knows when food is placed or picked up, and lets anyone control or monitor it right from a phone or laptop browser — **no extra app or internet connection needed**.
+A smart wheeled robot that carries food trays between tables, steers around people and furniture on its own, knows when food is placed or picked up, and lets anyone control it on wifi
 
 <p align="center">
   <img src="docs_media/robot_front.jpg" alt="Front view of the food-serving robot showing three distance sensors" width="48%" />
