@@ -88,14 +88,7 @@ When powered on, the robot creates its own local Wi-Fi network (`192.168.4.1`). 
 
 ---
 
-## Expo Poster & Diagrams
-
-A print-ready A3 summary poster showing the **System Block Diagram**, **State Diagram with Safety Stops**, **Wiring & Power Schematic**, and **Verified Test Results** is included in [`documentation/Expo_Poster.pdf`](documentation/Expo_Poster.pdf) and [`documentation/Expo_Poster.png`](documentation/Expo_Poster.png):
-
-<p align="center">
-  <img src="documentation/Expo_Poster.png" alt="Autonomous Indoor Food-Serving Robot A3 Expo Poster" width="95%" />
-</p>
-
+## specification pdf
 Want an easy, beginner-friendly walkthrough of every feature and term used in this project? Open [`documentation/Food_Serving_Robot_Easy_Guide.pdf`](documentation/Food_Serving_Robot_Easy_Guide.pdf).
 
 ---
