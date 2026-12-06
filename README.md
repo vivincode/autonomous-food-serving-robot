@@ -1,10 +1,20 @@
 # Autonomous Indoor Food-Serving Robot
 
+> **2nd Place Winner — Autonomous Systems Expo 2026** (Organised by Team Asterix, PSG Institute of Technology and Applied Research, Coimbatore • 05 Dec 2026)
+
 A smart wheeled robot that carries food trays between tables, steers around people and furniture on its own, knows when food is placed or picked up, and lets anyone control or monitor it right from a phone or laptop browser — **no extra app or internet connection needed**.
 
 <p align="center">
   <img src="docs_media/robot_front.jpg" alt="Front view of the food-serving robot showing three distance sensors" width="48%" />
   <img src="docs_media/robot_side.jpg" alt="Side view showing the food tray, drive wheel, and caster" width="48%" />
+</p>
+
+## Expo Achievement
+
+Secured **2nd Place** in the **Autonomous Systems Expo 2026** at PSG Institute of Technology and Applied Research (Team Asterix), Coimbatore.
+
+<p align="center">
+  <img src="docs_media/expo_certificate.jpg" alt="Certificate of Achievement - 2nd Place in the Autonomous Systems Expo 2026" width="75%" />
 </p>
 
 ---
