@@ -103,7 +103,7 @@ When powered on, the robot creates its own local Wi-Fi network (`192.168.4.1`). 
 The robot keeps **motor power** and **brain/sensor power** on two separate battery paths so sudden wheel motor loads never cause the controller to restart. Both share one common ground bus, and every 5 V ultrasonic echo signal steps safely down to 3.3 V through a `1 kΩ / 2 kΩ` resistor divider.
 
 <p align="center">
-  <img src="docs_media/circuit_diagram.png" alt="Circuit Diagram and Isolated Dual-Rail Power Schematic for ESP32-S3-N16R8" width="100%" />
+  <img src="docs_media/circuit_diagram.svg" alt="Animated Circuit Diagram and Isolated Dual-Rail Power Schematic for ESP32-S3-N16R8" width="100%" />
 </p>
 
 - **Motor Battery Path:** `3S 18650 Pack + BMS` → `Master Switch + Fuse + Physical E-Stop` → `XL4005 Buck (~7.0–7.5 V)` → `L298N VS (+470 µF cap)` → `2x TT Motors`.
@@ -116,7 +116,7 @@ The robot keeps **motor power** and **brain/sensor power** on two separate batte
 Inside the ESP32-S3 chip, work is split cleanly across **two processor cores** so browsing the web dashboard on your phone never slows down obstacle detection or wheel balance:
 
 <p align="center">
-  <img src="docs_media/system_data_flow.png" alt="System Design and Dual-Core Data Flow Diagram" width="100%" />
+  <img src="docs_media/system_data_flow.svg" alt="Animated System Design and Dual-Core Data Flow Diagram" width="100%" />
 </p>
 
 1. **Phone / Browser → Core 0 (Network & Memory):** Handles Wi-Fi (`192.168.4.1`), REST APIs, WebSocket updates, and flash map files (`/map.bin`, `/demo_map.bin`, `/mapped_nav_map.bin`, `/tables.json`), placing incoming commands into a safe lock-free queue (`g_cmd_queue`).
