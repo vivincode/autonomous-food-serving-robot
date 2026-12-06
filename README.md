@@ -56,7 +56,7 @@ Secured **2nd Place** in the **Autonomous Systems Expo 2026** at PSG Institute o
   </tr>
 </table>
 
-### Inside the Robot (In Plain Words)
+### Inside the Robot
 
 | Part | What It Does |
 |---|---|
