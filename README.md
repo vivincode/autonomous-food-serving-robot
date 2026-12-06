@@ -98,7 +98,34 @@ When powered on, the robot creates its own local Wi-Fi network (`192.168.4.1`). 
 
 ---
 
-## specification pdf
+## Circuit Diagram & Wiring Overview
+
+The robot keeps **motor power** and **brain/sensor power** on two separate battery paths so sudden wheel motor loads never cause the controller to restart. Both share one common ground bus, and every 5 V ultrasonic echo signal steps safely down to 3.3 V through a `1 kΩ / 2 kΩ` resistor divider.
+
+<p align="center">
+  <img src="docs_media/circuit_diagram.png" alt="Circuit Diagram and Isolated Dual-Rail Power Schematic for ESP32-S3-N16R8" width="100%" />
+</p>
+
+- **Motor Battery Path:** `3S 18650 Pack + BMS` → `Master Switch + Fuse + Physical E-Stop` → `XL4005 Buck (~7.0–7.5 V)` → `L298N VS (+470 µF cap)` → `2x TT Motors`.
+- **Logic & Sensor Path:** `5 V USB Power Bank (≥ 2 A)` feeds the `ESP32-S3`, `SG90` scanner servo (`+470 µF` cap), and `3x HC-SR04` sensors, while the `3.3 V` rail powers the `MPU6050`, `LM393` encoders, and `MH IR` tray sensor. *(Never connect the power bank and a laptop USB cable at the same time.)*
+
+---
+
+## System Design & Data Flow
+
+Inside the ESP32-S3 chip, work is split cleanly across **two processor cores** so browsing the web dashboard on your phone never slows down obstacle detection or wheel balance:
+
+<p align="center">
+  <img src="docs_media/system_data_flow.png" alt="System Design and Dual-Core Data Flow Diagram" width="100%" />
+</p>
+
+1. **Phone / Browser → Core 0 (Network & Memory):** Handles Wi-Fi (`192.168.4.1`), REST APIs, WebSocket updates, and flash map files (`/map.bin`, `/demo_map.bin`, `/mapped_nav_map.bin`, `/tables.json`), placing incoming commands into a safe lock-free queue (`g_cmd_queue`).
+2. **Sensors & Queue → Core 1 (100 Hz Real-Time Brain):** Runs priority safety checks first (E-Stop, sensor health, Wi-Fi heartbeat, `< 0.30 m` obstacle stop), updates position & the 5 cm floor map, advances the delivery state machine, plans smooth obstacle-free routes, and drives wheels at `50 Hz`.
+3. **Core 1 → Actuators & Live View:** Sends `1 kHz` PWM speeds to the wheels, sweeps/parks the front servo, plays buzzer chimes on `GPIO 41`, and streams live pose, map, and logs back to the browser.
+
+---
+
+## Specification PDF
 Want an easy, beginner-friendly walkthrough of every feature and term used in this project? Open [`documentation/Food_Serving_Robot_Easy_Guide.pdf`](documentation/Food_Serving_Robot_Easy_Guide.pdf).
 
 ---
